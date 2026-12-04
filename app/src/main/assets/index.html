@@ -181,6 +181,22 @@
     background:#ffd05b; color:#1a1200; font:900 11px/17px var(--disp); box-shadow:0 2px 6px rgba(0,0,0,.45);
   }
 
+  /* Online Room Row */
+  .onlineRow { display:grid; grid-template-columns:1fr 1.15fr; gap:9px; align-items:stretch; }
+  #mpRoom {
+    background:rgba(7,11,24,.78); border:1.5px solid rgba(110,190,255,.35); border-radius:12px; color:#fff;
+    font:800 14px var(--disp), var(--txt); padding:8px 10px; text-align:center; min-width:0; width:100%; box-sizing:border-box;
+    user-select:text; -webkit-user-select:text; touch-action:auto; outline:none; transition:border-color .15s;
+  }
+  #mpRoom:focus { border-color:#2bd9ff; box-shadow:0 0 0 2px rgba(43,217,255,.2); }
+  #mpRoom::placeholder { color:#7f93bd; font-family:var(--txt); font-weight:600; font-size:12px; }
+  #mpOnline {
+    border-color:rgba(165,235,255,.55); font-size:15px; padding:9px 10px;
+    background:linear-gradient(180deg, #27c8ff 0%, #0d8de0 52%, #0863a8 100%);
+    box-shadow:0 4px 0 #053c69, 0 7px 16px rgba(13,141,224,.35), inset 0 1px 0 rgba(255,255,255,.58);
+  }
+  #mpOnline:active { box-shadow:0 1px 0 #053c69, 0 3px 8px rgba(13,141,224,.25); }
+
   /* IP Input */
   #mpIp {
     background:rgba(7,11,24,.72); border:1.5px solid rgba(115,165,255,.24); border-radius:11px; color:#fff;
@@ -357,8 +373,14 @@
     <div id="mpTracks"></div>
     <div class="btns">
       <button id="mpSolo">▶ انطلاق فردي<small>SOLO DRIVE</small></button>
-      <button id="mpHost">استضافة سيرفر<small>HOST</small></button>
-      <button id="mpJoin">انضمام لسباق<small>JOIN</small></button>
+    </div>
+    <div class="onlineRow">
+      <input id="mpRoom" maxlength="64" placeholder="كود الغرفة (مثال: 1234)" autocomplete="off">
+      <button id="mpOnline">🌐 لعب أونلاين<small>ONLINE ROOM</small></button>
+    </div>
+    <div class="btns">
+      <button id="mpHost">استضافة محلي<small>HOST</small></button>
+      <button id="mpJoin">انضمام محلي<small>JOIN</small></button>
     </div>
     <input id="mpIp" placeholder="عنوان السيرفر IP (اتركه فارغاً للاتصال التلقائي)" inputmode="decimal" autocomplete="off">
     <div class="sub"><button id="mpCfg" class="alt">⚙ إعدادات الجودة</button><button id="mpQuit" class="alt">✕ خروج</button></div>
@@ -1037,13 +1059,14 @@ function loop() {
 }
 /* ===== HAJWALA: lobby, tracks, profile and online race over hotspot ===== */
 const MP = (() => {
+  const ONLINE_SERVER = 'wss://PUT-YOUR-WORKER-URL.workers.dev';
   const LAPS = 3, PORT = 8088, COLORS = [0xb3121b, 0x1e88ff, 0x22d36b, 0xffc21a, 0xb050ff, 0xff4fa3];
   const q = id => document.getElementById(id), hex = c => ('000000' + c.toString(16)).slice(-6);
   const lobby = q('mpLobby'), board = q('mpBoard'), winEl = q('mpWin'), gear = q('mpGear'), adm = q('mpAdmin'), errEl = q('mpErr');
-  ['mpName', 'mpIp'].forEach(i => q(i).addEventListener('keydown', e => e.stopPropagation()));
+  ['mpName', 'mpIp', 'mpRoom'].forEach(i => q(i).addEventListener('keydown', e => e.stopPropagation()));
 
   /* ---- state ---- */
-  let hosting = false, hostIps = '', ws = null, me = 0, st = 'lobby', winner = null, list = [], slot = 0, cd = 0, lastN = 0, sendT = 0, joined = false, solo = false, isAdmin = false, srvTrack = -1, loadingTo = -1;
+  let hosting = false, hostIps = '', onlineRoom = '', ws = null, me = 0, st = 'lobby', winner = null, list = [], slot = 0, cd = 0, lastN = 0, sendT = 0, joined = false, solo = false, isAdmin = false, srvTrack = -1, loadingTo = -1;
   let myHex = Store.get('color'); if (typeof myHex !== 'number' || COLORS.indexOf(myHex) < 0) myHex = COLORS[0];
   let selTrack = startTrack;
   const remote = new Map(), paintMats = new Set();
@@ -1114,7 +1137,7 @@ const MP = (() => {
   function render() {
     board.innerHTML = list.slice().sort((a, b) => b.laps - a.laps).map(p => `<div class="r${p.id === me ? ' me' : ''}"><i style="background:#${hex(p.color)}"></i>${p.name}<b>${Math.min(p.laps, LAPS)}/${LAPS}</b></div>`).join('');
     winEl.style.display = st === 'done' ? 'block' : 'none'; winEl.textContent = '🏆 ' + winner;
-    adm.innerHTML = (hostIps ? '<div class="ar" style="justify-content:center;font-size:13px">IP: ' + hostIps + '</div>' : '') + '<button data-a="close">✕</button>' + (st === 'count' ? '' : '<button class="go" data-a="start">START</button>') + '<button data-a="reset">NEW / رجوع</button>' +
+    adm.innerHTML = (hostIps ? '<div class="ar" style="justify-content:center;font-size:13px">IP: ' + hostIps + '</div>' : onlineRoom ? '<div class="ar" style="justify-content:center;font-size:13px">ROOM: ' + onlineRoom + '</div>' : '') + '<button data-a="close">✕</button>' + (st === 'count' ? '' : '<button class="go" data-a="start">START</button>') + '<button data-a="reset">NEW / رجوع</button>' +
       (st === 'lobby' || st === 'done' ? '<div class="ar" style="justify-content:center;flex-wrap:wrap">' + TRACKS.map((t, i) => `<button data-a="track" data-n="${i}"${i === srvTrack ? ' class="go"' : ''}>${t.ar}</button>`).join('') + '</div>' : '') +
       list.filter(p => p.id !== me).map(p => `<div class="ar"><span>${p.name}</span><span><button data-a="kick" data-id="${p.id}">KICK</button><button data-a="ban" data-id="${p.id}">BAN</button></span></div>`).join('');
   }
@@ -1146,7 +1169,7 @@ const MP = (() => {
   function go() { showMsg('GO!'); beep(880, .3); lapOn = true; lapT = 0; lapNo = 1; cpOk = false; }
   function clearRemote() { for (const r of remote.values()) scene.remove(r.g); remote.clear(); }
   function leave(msg) {
-    if (hosting) { try { Android.stopServer(); } catch (e) {} hosting = false; hostIps = ''; } joined = false; isAdmin = false; srvTrack = -1; document.body.classList.remove('mpOnline'); if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+    if (hosting) { try { Android.stopServer(); } catch (e) {} hosting = false; hostIps = ''; } onlineRoom = ''; joined = false; isAdmin = false; srvTrack = -1; document.body.classList.remove('mpOnline'); if (ws) { try { ws.close(); } catch (e) {} ws = null; }
     clearRemote(); st = 'lobby'; cd = 0; board.style.display = winEl.style.display = gear.style.display = 'none'; adm.classList.remove('on');
     lobby.style.display = 'flex'; err(msg); stats();
   }
@@ -1184,14 +1207,30 @@ const MP = (() => {
     err('جاري الاتصال ' + list[i].split(':')[0] + ' ...');
     let opened = false, done = false, sock, to;
     const fail = () => { if (opened || done) return; done = true; clearTimeout(to); try { sock.close(); } catch (e) {} connect(list, i + 1); };
-    try { sock = ws = new WebSocket('ws://' + list[i]); } catch (e) { return connect(list, i + 1); }
+    const url = /^wss?:\/\//i.test(list[i]) ? list[i] : 'ws://' + list[i]; try { sock = ws = new WebSocket(url); } catch (e) { return connect(list, i + 1); }
     to = setTimeout(fail, 2500);
     sock.onopen = () => { opened = true; clearTimeout(to); err(''); sock.send(JSON.stringify({ t: 'join', name: q('mpName').value.trim() || 'Driver', color: myHex })); };
     sock.onmessage = e => { try { on(JSON.parse(e.data)); } catch (x) {} };
     sock.onerror = fail;
     sock.onclose = () => { if (!opened) fail(); else if (joined && ws === sock) leave('انقطع الاتصال'); };
   }
-  const saveProf = () => { Store.set('name', q('mpName').value.trim()); Store.set('ip', q('mpIp').value.trim()); Store.set('color', myHex); Store.set('track', selTrack); };
+  const saveProf = () => { Store.set('name', q('mpName').value.trim()); Store.set('ip', q('mpIp').value.trim()); Store.set('room', q('mpRoom').value.trim()); Store.set('color', myHex); Store.set('track', selTrack); };
+  q('mpOnline').onclick = () => {
+    saveProf(); solo = false;
+    const raw = q('mpRoom').value.trim();
+    if (/^(wss?|https?):\/\//i.test(raw)) {
+      const wsUrl = raw.replace(/^http/i, 'ws');
+      onlineRoom = 'ONLINE';
+      return connect([wsUrl], 0);
+    }
+    if (ONLINE_SERVER.includes('PUT-YOUR-WORKER-URL')) {
+      return err('ضع رابط Cloudflare Worker في ONLINE_SERVER أو الصق رابط wss:// هنا');
+    }
+    const code = (raw || '1234').toUpperCase();
+    onlineRoom = code;
+    const base = ONLINE_SERVER.replace(/^http/i, 'ws').replace(/\/+$/, '');
+    connect([base + '/?room=' + encodeURIComponent(code)], 0);
+  };
   q('mpJoin').onclick = () => {
     const typed = q('mpIp').value.trim(); saveProf(); solo = false;
     connect((typed ? [typed] : autoList()).map(a => a.includes(':') ? a : a + ':' + PORT), 0);
@@ -1216,7 +1255,7 @@ const MP = (() => {
   document.addEventListener('visibilitychange', () => window.hjAudio(!document.hidden));
 
   /* ---- restore saved profile ---- */
-  q('mpName').value = Store.get('name') || ''; q('mpIp').value = Store.get('ip') || '';
+  q('mpName').value = Store.get('name') || ''; q('mpIp').value = Store.get('ip') || ''; q('mpRoom').value = Store.get('room') || '1234';
   setColor(myHex); markTracks(); stats(); buildSettings(); apply();
 
   let nextF = 0;
