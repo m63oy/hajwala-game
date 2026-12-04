@@ -72,52 +72,209 @@
   #msg.on { opacity:1; }
   @media (max-width:520px) { #lap { top:calc(84px + env(safe-area-inset-top,0px)); } }
 
-  /* ===== LOBBY ===== */
-  #mpLobby { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; direction:rtl; padding:8px; box-sizing:border-box;
-             background:radial-gradient(ellipse at 20% 15%,rgba(255,43,214,.28),transparent 55%),radial-gradient(ellipse at 85% 85%,rgba(43,217,255,.22),transparent 55%),rgba(8,4,20,.86);
-             backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
-  .lbWrap { width:min(900px,98vw); max-height:98vh; overflow:auto; display:grid; grid-template-columns:.9fr 1.25fr; gap:12px 16px; box-sizing:border-box; padding:16px 18px; border-radius:26px;
-            background:linear-gradient(160deg,rgba(24,16,48,.82),rgba(10,6,24,.82)); border:1px solid var(--line); box-shadow:0 0 50px rgba(255,60,200,.25), inset 0 0 40px rgba(43,217,255,.06); touch-action:pan-y; }
-  .mpLogo { font-family:var(--txt); font-size:58px; font-weight:800; line-height:1; background:linear-gradient(90deg,var(--acc),var(--mag),var(--cy)); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 18px rgba(255,43,214,.35)); }
-  .mpLogo small { display:block; font-family:var(--disp); font-size:10px; font-weight:700; letter-spacing:5px; -webkit-text-fill-color:#cfc6e8; margin-top:6px; }
+  /* ===== LOBBY (PRO ARCADE / TACTICAL UI) ===== */
+  #mpLobby {
+    position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; direction:rtl;
+    padding:max(10px, env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-right,0px)) max(10px, env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px));
+    box-sizing:border-box;
+    background:
+      radial-gradient(ellipse at 18% 18%, rgba(36,104,235,.28), transparent 52%),
+      radial-gradient(ellipse at 85% 82%, rgba(255,106,43,.20), transparent 50%),
+      linear-gradient(180deg, rgba(8,12,26,.88) 0%, rgba(5,8,18,.94) 100%);
+    backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+  }
+  #mpLobby::before {
+    content:''; position:fixed; inset:0; pointer-events:none; opacity:.18;
+    background-image:linear-gradient(rgba(120,170,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(120,170,255,.12) 1px, transparent 1px);
+    background-size:36px 36px;
+  }
+  .lbWrap {
+    position:relative; width:min(940px, 98vw); max-height:96vh; overflow:auto;
+    display:grid; grid-template-columns:.92fr 1.28fr; gap:14px 18px; box-sizing:border-box;
+    padding:16px 18px; border-radius:20px;
+    background:linear-gradient(170deg, rgba(22,31,58,.92) 0%, rgba(11,16,33,.95) 100%);
+    border:1.5px solid rgba(110,165,255,.28);
+    box-shadow:0 20px 50px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.14), 0 0 36px rgba(40,115,255,.16);
+    touch-action:pan-y;
+  }
   .lbL { display:flex; flex-direction:column; gap:10px; text-align:right; }
-  .lbR { display:flex; flex-direction:column; gap:9px; }
-  .lbl { font-size:12px; font-weight:600; color:#b8aed6; letter-spacing:.5px; margin-bottom:-4px; }
-  .lbWrap input { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.22); border-radius:14px; color:#fff; font:700 17px var(--txt); padding:10px 12px; text-align:center; min-width:0; width:100%; box-sizing:border-box;
-                  user-select:text; -webkit-user-select:text; touch-action:auto; outline:none; transition:border-color .15s; }
-  .lbWrap input:focus { border-color:var(--cy); }
-  #mpCols { display:flex; gap:11px; flex-wrap:wrap; justify-content:center; }
-  #mpCols i { width:36px; height:36px; border-radius:12px; border:3px solid transparent; box-shadow:0 0 12px currentColor; transition:transform .12s; }
-  #mpCols i.on { border-color:#fff; transform:scale(1.14); }
-  #mpStats { display:flex; gap:8px; }
-  #mpStats div { flex:1; padding:7px 6px; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid var(--line); text-align:center; font-size:11px; color:#b8aed6; }
-  #mpStats b { display:block; font-family:var(--disp); font-size:15px; color:var(--gold); margin-top:2px; }
-  #mpTracks { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
-  .tk { position:relative; overflow:hidden; border-radius:16px; padding:10px 8px 9px; text-align:center; background:var(--g); border:2px solid transparent; touch-action:manipulation; min-height:78px; display:flex; flex-direction:column; justify-content:flex-end; box-sizing:border-box; }
-  .tk::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)); }
+  .lbR { display:flex; flex-direction:column; gap:10px; }
+
+  /* Brand Header */
+  .mpHeader { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,.09); }
+  .mpLogo { font-family:var(--txt); font-size:46px; font-weight:900; line-height:.95; letter-spacing:-.5px;
+            background:linear-gradient(180deg, #ffffff 10%, #ffd48a 58%, #ff7b29 100%);
+            -webkit-background-clip:text; background-clip:text; color:transparent;
+            filter:drop-shadow(0 3px 10px rgba(255,115,35,.35)); }
+  .mpLogo small { display:block; font-family:var(--disp); font-size:9px; font-weight:700; letter-spacing:3.5px; -webkit-text-fill-color:#8cb4ff; margin-top:4px; }
+  .mpBadge { padding:4px 10px; border-radius:8px; font-family:var(--disp); font-size:10px; font-weight:800; letter-spacing:1.2px;
+             color:#d9ebff; background:linear-gradient(180deg, rgba(48,108,224,.55), rgba(24,58,136,.75));
+             border:1px solid rgba(120,180,255,.4); box-shadow:inset 0 1px 0 rgba(255,255,255,.3); }
+
+  /* Player Banner Card (inspired by tactical game lobby banners) */
+  .playerBanner {
+    display:flex; align-items:center; gap:10px; padding:8px 11px; border-radius:12px;
+    background:linear-gradient(90deg, rgba(48,92,190,.42) 0%, rgba(25,45,98,.72) 60%, rgba(14,22,48,.55) 100%);
+    border:1.5px solid rgba(115,172,255,.38);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 4px 14px rgba(0,0,0,.35);
+  }
+  .pAvatar {
+    width:40px; height:40px; flex-shrink:0; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg, #4b83e8, #23499e); border:1.5px solid rgba(255,255,255,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(0,0,0,.4);
+  }
+  .pAvatar svg { width:22px; height:22px; fill:#fff; }
+  .pInfo { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .pMeta { display:flex; align-items:center; justify-content:space-between; font-size:10px; font-weight:700; color:#9ec2ff; }
+  .pDot { display:inline-flex; align-items:center; gap:5px; color:#5ef29c; font-family:var(--disp); font-size:9px; letter-spacing:1px; }
+  .pDot::before { content:''; width:7px; height:7px; border-radius:50%; background:#22d36b; box-shadow:0 0 8px #22d36b; }
+  .playerBanner input {
+    background:rgba(6,11,26,.55); border:1px solid rgba(130,180,255,.28); border-radius:8px; color:#fff;
+    font:800 15px var(--txt); padding:6px 10px; text-align:right; min-width:0; width:100%; box-sizing:border-box;
+    user-select:text; -webkit-user-select:text; touch-action:auto; outline:none; transition:border-color .15s, box-shadow .15s;
+  }
+  .playerBanner input:focus { border-color:#5bb0ff; box-shadow:0 0 0 2px rgba(91,176,255,.22); }
+
+  .lbl { font-size:11px; font-weight:700; color:#9bb4e8; letter-spacing:.5px; margin-bottom:-4px; display:flex; align-items:center; justify-content:space-between; }
+  .lbl span { font-family:var(--disp); font-size:9px; letter-spacing:1.8px; opacity:.7; }
+
+  /* Car color dock */
+  #mpCols {
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:center; padding:8px; border-radius:12px;
+    background:rgba(7,11,24,.62); border:1px solid rgba(255,255,255,.1); box-shadow:inset 0 2px 6px rgba(0,0,0,.45);
+  }
+  #mpCols i {
+    width:32px; height:32px; border-radius:9px; border:2px solid rgba(255,255,255,.2); cursor:pointer;
+    box-shadow:inset 0 2px 3px rgba(255,255,255,.4), 0 3px 8px rgba(0,0,0,.45); transition:transform .12s, border-color .12s;
+  }
+  #mpCols i.on { border-color:#fff; transform:scale(1.16) translateY(-1px); box-shadow:0 0 14px currentColor, inset 0 2px 4px rgba(255,255,255,.55); }
+
+  /* Stats strip */
+  #mpStats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #mpStats div {
+    padding:7px 10px; border-radius:11px; text-align:center; font-size:11px; font-weight:700; color:#9eb5e4;
+    background:linear-gradient(180deg, rgba(28,40,74,.75), rgba(14,21,42,.85));
+    border:1px solid rgba(115,165,255,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  #mpStats b { display:block; font-family:var(--disp); font-size:15px; color:var(--gold); margin-top:2px; text-shadow:0 2px 6px rgba(0,0,0,.5); }
+
+  /* Tracks grid */
+  #mpTracks { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .tk {
+    position:relative; overflow:hidden; border-radius:12px; padding:10px 8px 8px; text-align:center;
+    background:var(--g); border:2px solid rgba(255,255,255,.18); touch-action:manipulation; min-height:76px;
+    display:flex; flex-direction:column; justify-content:flex-end; box-sizing:border-box; cursor:pointer;
+    box-shadow:0 4px 0 rgba(8,12,24,.75), 0 6px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .1s, border-color .15s, box-shadow .15s;
+  }
+  .tk::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.15) 45%, rgba(0,0,0,.74) 100%); }
   .tk > * { position:relative; }
-  .tk b { font-size:15px; font-weight:800; line-height:1.15; }
-  .tk small { font-family:var(--disp); font-size:8px; letter-spacing:1.5px; opacity:.85; margin-top:2px; }
-  .tk em { font-style:normal; font-family:var(--disp); font-size:10px; margin-top:3px; opacity:.9; }
-  .tk.on { border-color:#fff; box-shadow:0 0 22px rgba(255,255,255,.35); transform:translateY(-2px); }
+  .tk b { font-size:14px; font-weight:800; line-height:1.15; text-shadow:0 2px 6px rgba(0,0,0,.8); }
+  .tk small { font-family:var(--disp); font-size:8px; letter-spacing:1.3px; opacity:.9; margin-top:2px; }
+  .tk em { font-style:normal; font-family:var(--disp); font-size:9px; margin-top:3px; color:#d7e7ff; opacity:.92; }
+  .tk.on {
+    border-color:#ffd05b; transform:translateY(-2px);
+    box-shadow:0 6px 0 #8a6210, 0 0 20px rgba(255,208,91,.45), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .tk.on::after {
+    content:'✓'; position:absolute; top:5px; left:6px; width:17px; height:17px; border-radius:50%;
+    background:#ffd05b; color:#1a1200; font:900 11px/17px var(--disp); box-shadow:0 2px 6px rgba(0,0,0,.45);
+  }
+
+  /* IP Input */
+  #mpIp {
+    background:rgba(7,11,24,.72); border:1.5px solid rgba(115,165,255,.24); border-radius:11px; color:#fff;
+    font:700 13px var(--txt); padding:8px 12px; text-align:center; min-width:0; width:100%; box-sizing:border-box;
+    user-select:text; -webkit-user-select:text; touch-action:auto; outline:none; transition:border-color .15s;
+  }
+  #mpIp:focus { border-color:#5bb0ff; }
+  #mpIp::placeholder { color:#7f93bd; font-weight:600; }
+
+  /* 3D Beveled Glossy Game Buttons (Mini Militia / Arcade Pro Style) */
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-  .lbWrap button, #mpAdmin button, .mpSetCard button { border:0; border-radius:16px; padding:12px 10px; font:800 16px var(--txt); color:#fff; background:linear-gradient(135deg,var(--acc),var(--mag)); box-shadow:0 4px 16px rgba(255,60,160,.35); touch-action:manipulation; }
-  .lbWrap button:active { transform:scale(.97); }
-  .lbWrap button small { font-family:var(--disp); font-size:8px; font-weight:600; letter-spacing:2px; display:block; opacity:.8; margin-top:1px; }
-  #mpSolo { grid-column:1/3; font-size:20px; padding:14px 10px; }
-  #mpHost { background:linear-gradient(135deg,#22d36b,#1eb8a0); box-shadow:0 4px 16px rgba(30,200,150,.35); }
-  #mpJoin { background:linear-gradient(135deg,#2b8bff,var(--cy)); box-shadow:0 4px 16px rgba(43,170,255,.35); }
-  .lbWrap button.alt { background:rgba(255,255,255,.1); box-shadow:none; font-size:14px; padding:10px; }
+  .lbWrap button, #mpAdmin button, .mpSetCard button {
+    position:relative; border:1px solid rgba(255,255,255,.32); border-radius:12px; padding:10px 10px;
+    font:800 16px var(--txt); color:#fff; cursor:pointer; touch-action:manipulation;
+    text-shadow:0 2px 3px rgba(0,0,0,.55);
+    background:linear-gradient(180deg, #5e8de4 0%, #3d6bc4 52%, #2b52a0 100%);
+    box-shadow:0 4px 0 #1b3670, 0 7px 16px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .07s, box-shadow .07s, filter .12s;
+  }
+  .lbWrap button:active, .mpSetCard button:active {
+    transform:translateY(3px);
+    box-shadow:0 1px 0 #1b3670, 0 3px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .lbWrap button small { font-family:var(--disp); font-size:8px; font-weight:700; letter-spacing:2px; display:block; opacity:.88; margin-top:1px; }
+
+  /* Hero Play / Solo Button */
+  #mpSolo {
+    grid-column:1/3; font-size:20px; padding:12px 14px; letter-spacing:.3px;
+    border-color:rgba(255,230,170,.55);
+    background:linear-gradient(180deg, #ff9d3b 0%, #f06518 52%, #c94609 100%);
+    box-shadow:0 5px 0 #7f2903, 0 10px 24px rgba(240,101,24,.38), inset 0 1.5px 0 rgba(255,255,255,.65);
+  }
+  #mpSolo:active {
+    transform:translateY(3px);
+    box-shadow:0 2px 0 #7f2903, 0 4px 12px rgba(240,101,24,.3), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+
+  /* Host (Emerald Bevel) & Join (Royal Blue Bevel) */
+  #mpHost {
+    border-color:rgba(170,255,215,.45);
+    background:linear-gradient(180deg, #39d97f 0%, #1dae60 52%, #138547 100%);
+    box-shadow:0 4px 0 #0b532c, 0 7px 16px rgba(25,180,95,.3), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  #mpHost:active { box-shadow:0 1px 0 #0b532c, 0 3px 8px rgba(25,180,95,.25); }
+  #mpJoin {
+    border-color:rgba(175,215,255,.5);
+    background:linear-gradient(180deg, #5d95f0 0%, #376dd0 52%, #254fa6 100%);
+    box-shadow:0 4px 0 #17326e, 0 7px 16px rgba(55,109,208,.35), inset 0 1px 0 rgba(255,255,255,.52);
+  }
+  #mpJoin:active { box-shadow:0 1px 0 #17326e, 0 3px 8px rgba(55,109,208,.25); }
+
+  /* Utility row buttons */
   .sub { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-  #mpErr { color:#ff8a8a; font-size:13px; min-height:16px; text-align:center; }
-  @media (max-height:420px) { .mpLogo { font-size:42px; } .lbWrap { padding:10px 14px; gap:8px 14px; } .tk { min-height:62px; } #mpSolo { font-size:17px; padding:10px; } }
-  @media (max-width:640px) and (orientation:portrait) { .lbWrap { grid-template-columns:1fr; } }
+  .lbWrap button.alt {
+    font-size:13px; padding:9px 10px; border-color:rgba(170,200,255,.28);
+    background:linear-gradient(180deg, #3c4f7a 0%, #29385b 55%, #1d2844 100%);
+    box-shadow:0 3px 0 #11182c, 0 5px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.32);
+  }
+  .lbWrap button.alt:active { box-shadow:0 1px 0 #11182c; }
+  #mpQuit.alt {
+    border-color:rgba(255,150,150,.35);
+    background:linear-gradient(180deg, #983b4a 0%, #742633 55%, #551923 100%);
+    box-shadow:0 3px 0 #350d14, 0 5px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+
+  #mpErr { color:#ff9090; font-size:12px; font-weight:700; min-height:15px; text-align:center; }
+
+  @media (max-height:430px) {
+    .mpLogo { font-size:34px; }
+    .lbWrap { padding:10px 14px; gap:8px 14px; }
+    .lbL, .lbR { gap:7px; }
+    .playerBanner { padding:6px 9px; }
+    .pAvatar { width:34px; height:34px; }
+    .tk { min-height:60px; padding:7px 6px; }
+    #mpSolo { font-size:17px; padding:9px 10px; }
+    .lbWrap button { padding:8px; font-size:14px; }
+  }
+  @media (max-width:640px) and (orientation:portrait) {
+    .lbWrap { grid-template-columns:1fr; padding:14px; }
+  }
 
   /* loading */
-  #loading { position:fixed; inset:0; z-index:40; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:radial-gradient(ellipse at 50% 40%,#2a1450,#08040f); }
+  #loading {
+    position:fixed; inset:0; z-index:40; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:radial-gradient(ellipse at 50% 38%, #1c3168 0%, #090e1e 65%, #04060e 100%);
+  }
   #loading.on { display:flex; }
-  #loading .ring { width:54px; height:54px; border-radius:50%; border:4px solid rgba(255,255,255,.12); border-top-color:var(--acc); border-right-color:var(--mag); animation:sp .8s linear infinite; }
-  #loading b { font-size:26px; font-weight:800; } #loading small { font-family:var(--disp); letter-spacing:4px; font-size:11px; opacity:.7; }
+  #loading .ring {
+    width:58px; height:58px; border-radius:50%; border:4px solid rgba(255,255,255,.12);
+    border-top-color:#ff9d3b; border-right-color:#5bb0ff; animation:sp .75s linear infinite;
+    box-shadow:0 0 24px rgba(91,176,255,.28);
+  }
+  #loading b { font-size:26px; font-weight:800; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+  #loading small { font-family:var(--disp); letter-spacing:4px; font-size:11px; color:#9ec2ff; }
   @keyframes sp { to { transform:rotate(360deg); } }
 
   /* board / admin / settings */
@@ -133,12 +290,26 @@
   #mpAdmin button.go { background:linear-gradient(135deg,#22d36b,#1eb8a0); } #mpAdmin button[data-a=ban] { background:#c0262d; }
   .ar { display:flex; align-items:center; justify-content:space-between; color:#fff; font-weight:700; padding:2px 4px; }
   body.mpOnline #resetBtn { display:none!important; }
-  #mpSet { position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center; background:rgba(5,3,14,.82); direction:rtl; } #mpSet.on { display:flex; }
-  .mpSetCard { width:min(560px,94vw); max-height:94vh; overflow:auto; box-sizing:border-box; padding:12px 18px; border-radius:22px; background:rgba(14,10,30,.97); border:1px solid var(--line); color:#fff; text-align:center; touch-action:pan-y; }
-  .sr { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:14px; font-weight:700; }
+  #mpSet { position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center; background:rgba(4,7,18,.84); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); direction:rtl; } #mpSet.on { display:flex; }
+  .mpSetCard {
+    width:min(560px,94vw); max-height:92vh; overflow:auto; box-sizing:border-box; padding:14px 18px; border-radius:20px;
+    background:linear-gradient(170deg, rgba(22,31,58,.97), rgba(11,16,33,.98));
+    border:1.5px solid rgba(115,172,255,.35); box-shadow:0 18px 44px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.15);
+    color:#fff; text-align:center; touch-action:pan-y;
+  }
+  .mpSetTitle { font-size:16px; font-weight:800; color:#d9ebff; padding-bottom:8px; margin-bottom:6px; border-bottom:1px solid rgba(255,255,255,.1); display:flex; align-items:center; justify-content:space-between; }
+  .mpSetTitle small { font-family:var(--disp); font-size:10px; letter-spacing:2px; color:#8cb4ff; }
+  .sr { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:13px; font-weight:700; }
   .sr span:last-child { display:flex; flex-wrap:wrap; gap:5px; justify-content:flex-end; }
-  .sr b { display:inline-block; padding:7px 12px; border-radius:10px; background:rgba(255,255,255,.1); font-size:12px; } .sr b.on { background:var(--cy); color:#102; }
-  .mpSetCard button { margin-top:10px; padding:10px 44px; font-size:15px; }
+  .sr b {
+    display:inline-block; padding:6px 11px; border-radius:9px; font-size:12px; cursor:pointer;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); transition:all .12s;
+  }
+  .sr b.on {
+    background:linear-gradient(180deg, #5d95f0, #2b58b3); color:#fff; border-color:rgba(180,220,255,.6);
+    box-shadow:0 2px 0 #17326e, inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .mpSetCard button { margin-top:12px; padding:10px 48px; font-size:15px; }
 </style>
 </head>
 <body>
@@ -166,28 +337,36 @@
 
 <div id="mpLobby"><div class="lbWrap">
   <div class="lbL">
-    <div class="mpLogo">هجولة<small>HAJWALA · DRIFT CLUB</small></div>
-    <div class="lbl">اسم اللاعب · NAME</div>
-    <input id="mpName" maxlength="12" placeholder="اكتب اسمك" autocomplete="off">
-    <div class="lbl">لون سيارتك · CAR</div>
+    <div class="mpHeader">
+      <div class="mpLogo">هجولة<small>HAJWALA · DRIFT CLUB</small></div>
+      <div class="mpBadge">PRO UI</div>
+    </div>
+    <div class="playerBanner">
+      <div class="pAvatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2c-4.2 0-7.5 2.1-7.5 4.7V20h15v-1.3c0-2.6-3.3-4.7-7.5-4.7z"/></svg></div>
+      <div class="pInfo">
+        <div class="pMeta"><span>اسم السائق</span><span class="pDot">READY</span></div>
+        <input id="mpName" maxlength="12" placeholder="اكتب اسمك" autocomplete="off">
+      </div>
+    </div>
+    <div class="lbl">لون السيارة<span>CAR PAINT</span></div>
     <div id="mpCols"></div>
     <div id="mpStats"><div>أفضل لفة<b id="stBest">--</b></div><div>مجموع النقاط<b id="stTotal">0</b></div></div>
   </div>
   <div class="lbR">
-    <div class="lbl">اختر المضمار · TRACK</div>
+    <div class="lbl">اختر المضمار<span>SELECT TRACK</span></div>
     <div id="mpTracks"></div>
     <div class="btns">
-      <button id="mpSolo">لعب فردي<small>SOLO</small></button>
-      <button id="mpHost">استضافة<small>HOST</small></button>
-      <button id="mpJoin">انضمام<small>JOIN</small></button>
+      <button id="mpSolo">▶ انطلاق فردي<small>SOLO DRIVE</small></button>
+      <button id="mpHost">استضافة سيرفر<small>HOST</small></button>
+      <button id="mpJoin">انضمام لسباق<small>JOIN</small></button>
     </div>
-    <input id="mpIp" placeholder="عنوان السيرفر (اتركه فارغ = تلقائي)" inputmode="decimal" autocomplete="off">
-    <div class="sub"><button id="mpCfg" class="alt">⚙ الجودة</button><button id="mpQuit" class="alt">✕ خروج</button></div>
+    <input id="mpIp" placeholder="عنوان السيرفر IP (اتركه فارغاً للاتصال التلقائي)" inputmode="decimal" autocomplete="off">
+    <div class="sub"><button id="mpCfg" class="alt">⚙ إعدادات الجودة</button><button id="mpQuit" class="alt">✕ خروج</button></div>
     <div id="mpErr"></div>
   </div>
 </div></div>
 <div id="mpBoard"></div><div id="mpWin"></div><button id="mpGear">⚙ ADMIN</button><button id="mpExit">↩ رجوع</button>
-<div id="mpSet"><div class="mpSetCard"><div id="mpSetRows"></div><button id="mpSetOk">تم</button></div></div><div id="mpAdmin"></div>
+<div id="mpSet"><div class="mpSetCard"><div class="mpSetTitle"><span>⚙ إعدادات الجودة والأداء</span><small>GRAPHICS</small></div><div id="mpSetRows"></div><button id="mpSetOk">حفظ وإغلاق</button></div></div><div id="mpAdmin"></div>
 <div id="loading"><div class="ring"></div><b id="loadName">...</b><small>LOADING TRACK</small></div>
 
 <div id="err" style="position:fixed;left:8px;right:8px;top:35%;z-index:99;color:#fff;background:rgba(160,0,0,.85);font:12px monospace;padding:8px;display:none;white-space:pre-wrap"></div>
