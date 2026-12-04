@@ -1059,7 +1059,7 @@ function loop() {
 }
 /* ===== HAJWALA: lobby, tracks, profile and online race over hotspot ===== */
 const MP = (() => {
-  const ONLINE_SERVER = 'wss://PUT-YOUR-WORKER-URL.workers.dev';
+  const ONLINE_SERVER = 'wss://hajwala-server.hshamtfah999.workers.dev';
   const LAPS = 3, PORT = 8088, COLORS = [0xb3121b, 0x1e88ff, 0x22d36b, 0xffc21a, 0xb050ff, 0xff4fa3];
   const q = id => document.getElementById(id), hex = c => ('000000' + c.toString(16)).slice(-6);
   const lobby = q('mpLobby'), board = q('mpBoard'), winEl = q('mpWin'), gear = q('mpGear'), adm = q('mpAdmin'), errEl = q('mpErr');
